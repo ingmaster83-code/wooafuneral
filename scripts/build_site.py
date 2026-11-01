@@ -47,6 +47,10 @@ def rows_for(lst):
 H = ["장례식장", "시군구", "빈소", "안치", "주차", "구분", "종류"]
 
 # ───────────────────────── 장례식장 ─────────────────────────
+# 다른 우아 사이트 연결: 상속세 계산(우아세금)·상속·사망 후 관할기관(우아민원)
+XL_FUN = [("🧾 상속세 계산(상속재산별)", "https://wooatax.wooahouse.com/inheritance/"), ("🏢 사망 후 신고·변경 관할기관", "https://wooaminwon.wooahouse.com/")]
+
+
 def page_place(d):
     sgl = [x for x in BY_SG[(d["sido"], d["sg"])] if x is not d]
     rank_sg = sorted(BY_SG[(d["sido"], d["sg"])], key=lambda x: (-x["rooms"], x["name"])).index(d) + 1
@@ -72,7 +76,7 @@ def page_place(d):
 <ul class="lead" style="margin-left:20px"><li>{esc(d['sg'])} 장례식장 {len(BY_SG[(d['sido'], d['sg'])])}곳 중 빈소 수 {rank_sg}위, {esc(d['sido'])} {len(BY_SIDO[d['sido']])}곳 중 {rank_sido}위입니다.</li><li>이 장례식장의 빈소 수는 전국 장례식장 중앙값(4개)보다 {'많은' if d['rooms'] > 4 else ('같은' if d['rooms'] == 4 else '적은')} 규모({size_label(d)})입니다.</li>{('<li>' + ', '.join(fl) + '을(를) 갖추고 있습니다.</li>') if fl else ''}</ul>
 {nb}
 <p class="note">{LEGAL}</p>
-{chips([(d["sg"] + " 장례식장", "/region/%s/%s/" % (d["sido"], d["sg"])), (d["short"] + " 장례식장", "/region/%s/" % d["sido"]), ("장례 절차 안내", "/guide/process/"), ("장례식장 순위", "/rank/")])}
+{chips([(d["sg"] + " 장례식장", "/region/%s/%s/" % (d["sido"], d["sg"])), (d["short"] + " 장례식장", "/region/%s/" % d["sido"]), ("장례 절차 안내", "/guide/process/"), ("장례식장 순위", "/rank/")] + XL_FUN)}
 """
     faq = [(f"{d['name']} 전화번호는?", d["tel"]), (f"{d['name']}의 빈소는 몇 개인가요?", f"{d['rooms']}개이며 안치 가능 인원은 {d['morgue']}구입니다."), (f"{d['name']}에 주차할 수 있나요?", f"주차 가능 대수는 {d['park']}대입니다.")]
     write(d["path"], layout(d["path"], f"{d['name']} — {d['sg']} 장례식장 전화·빈소 {d['rooms']}개·주차 {d['park']}대", f"{d['name']}({d['sido']} {d['sg']}) 전화 {d['tel']}, 빈소 {d['rooms']}개, 안치 {d['morgue']}구, 주차 {d['park']}대. 식당·매점·대기실 등 시설 정보.", body, faq,
@@ -191,7 +195,7 @@ def page_guide_process():
 {ad()}
 {''.join('<h2 class="group-title">%d. %s</h2><p class="lead">%s</p>' % (i + 1, t, d) for i, (t, d) in enumerate(steps))}
 <p class="note">{GUIDE_NOTE}</p>
-{chips([("장례식장 찾기", "/region/"), ("조문 예절", "/guide/etiquette/"), ("큰 장례식장 순위", "/rank/")])}
+{chips([("장례식장 찾기", "/region/"), ("조문 예절", "/guide/etiquette/"), ("큰 장례식장 순위", "/rank/")] + XL_FUN)}
 """
     faq = [("3일장은 어떻게 진행되나요?", "첫째 날 안치와 빈소 마련·부고, 둘째 날 입관, 셋째 날 발인과 화장·장지 순으로 진행하는 것이 일반적입니다."), ("사망신고는 언제까지 하나요?", "사망 사실을 안 날부터 1개월 이내에 신고해야 합니다."), ("화장은 예약해야 하나요?", "네. 화장 시설은 사전 예약이 필요하며 지역별 화장장 예약 현황을 e하늘 장사정보시스템에서 확인할 수 있습니다.")]
     write("/guide/process/", layout("/guide/process/", "장례 절차 안내 — 임종부터 발인·화장·사망신고까지 3일장 순서", "장례 절차를 임종·안치·빈소·입관·발인·화장·사망신고 순서로 정리. 3일장 기준 일반 안내.", body, faq, [("홈", "/"), ("장례 안내", "/guide/"), ("장례 절차", "/guide/process/")]), "0.8")
